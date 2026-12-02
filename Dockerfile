@@ -10,7 +10,7 @@ RUN apk add --no-cache curl tar fontconfig ttf-dejavu && \
 WORKDIR /tmp/build
 COPY . /tmp/build
 
-RUN mvn clean package
+RUN mvn clean package -U
 
 # Use an official Corretto runtime as a base image
 FROM amazoncorretto:27-alpine-jdk
