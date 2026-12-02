@@ -10,8 +10,7 @@ RUN apk add --no-cache curl tar fontconfig ttf-dejavu && \
 WORKDIR /tmp/build
 COPY . /tmp/build
 
-COPY .m2 /root/.m2
-RUN mvn clean package -B -Dmaven.artifact.threads=1
+RUN mvn clean package -U -Dmaven.artifact.threads=1
 
 # Use an official Corretto runtime as a base image
 FROM amazoncorretto:27-alpine-jdk
