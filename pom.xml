@@ -28,7 +28,7 @@
         <simple-odf.version>0.9.0</simple-odf.version>
         <jena-core.version>6.3.0</jena-core.version>
         <commons-io.version>2.22.0</commons-io.version>
-        <aws-java-sdk-s3.version>2.59.7</aws-java-sdk-s3.version>
+        <aws-java-sdk-s3.version>2.59.10</aws-java-sdk-s3.version>
         <tika-core.version>4.2.0</tika-core.version>
         <java-cfenv-boot.version>4.0.2</java-cfenv-boot.version>
         <notifications-java-client.version>6.2.1-RELEASE</notifications-java-client.version>
@@ -573,7 +573,7 @@
                             <goal>generate</goal>
                         </goals>
                         <configuration>
-                            <inputSpec>https://tst.api.crowncommercial.gov.uk/user-profile/swagger/v1/swagger.json</inputSpec>
+                            <inputSpec>https://api.gca.gov.uk/user-profile/swagger/v1/swagger.json</inputSpec>
                             <generatorName>spring</generatorName>
                             <generateModels>true</generateModels>
                             <generateSupportingFiles>false</generateSupportingFiles>
@@ -604,7 +604,7 @@
                             <goal>generate</goal>
                         </goals>
                         <configuration>
-                            <inputSpec>https://tst.api.crowncommercial.gov.uk/organisation-profile/swagger/v1/swagger.json</inputSpec>
+                            <inputSpec>https://api.gca.gov.uk/organisation-profile/swagger/v1/swagger.json</inputSpec>
                             <generatorName>spring</generatorName>
                             <generateModels>true</generateModels>
                             <generateSupportingFiles>false</generateSupportingFiles>
@@ -635,7 +635,7 @@
                             <goal>generate</goal>
                         </goals>
                         <configuration>
-                            <inputSpec>https://tst.api.crowncommercial.gov.uk/contact-service/swagger/v1/swagger.json</inputSpec>
+                            <inputSpec>https://api.gca.gov.uk/contact-service/swagger/v1/swagger.json</inputSpec>
                             <generatorName>spring</generatorName>
                             <generateModels>true</generateModels>
                             <generateSupportingFiles>false</generateSupportingFiles>
