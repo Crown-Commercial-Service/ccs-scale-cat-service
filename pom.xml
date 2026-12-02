@@ -573,7 +573,7 @@
                             <goal>generate</goal>
                         </goals>
                         <configuration>
-                            <inputSpec>https://tst.api.crowncommercial.gov.uk/user-profile/swagger/v1/swagger.json</inputSpec>
+                            <inputSpec>https://api.gca.gov.uk/user-profile/swagger/v1/swagger.json</inputSpec>
                             <generatorName>spring</generatorName>
                             <generateModels>true</generateModels>
                             <generateSupportingFiles>false</generateSupportingFiles>
@@ -604,7 +604,7 @@
                             <goal>generate</goal>
                         </goals>
                         <configuration>
-                            <inputSpec>https://tst.api.crowncommercial.gov.uk/organisation-profile/swagger/v1/swagger.json</inputSpec>
+                            <inputSpec>https://api.gca.gov.uk/organisation-profile/swagger/v1/swagger.json</inputSpec>
                             <generatorName>spring</generatorName>
                             <generateModels>true</generateModels>
                             <generateSupportingFiles>false</generateSupportingFiles>
@@ -635,7 +635,7 @@
                             <goal>generate</goal>
                         </goals>
                         <configuration>
-                            <inputSpec>https://tst.api.crowncommercial.gov.uk/contact-service/swagger/v1/swagger.json</inputSpec>
+                            <inputSpec>https://api.gca.gov.uk/contact-service/swagger/v1/swagger.json</inputSpec>
                             <generatorName>spring</generatorName>
                             <generateModels>true</generateModels>
                             <generateSupportingFiles>false</generateSupportingFiles>
