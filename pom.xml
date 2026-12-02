@@ -63,6 +63,7 @@
         <jackson.version>2.23.0</jackson.version>
         <feign-jackson.version>13.18</feign-jackson.version>
         <jackson3.version>3.3.0</jackson3.version>
+        <json.version>20260814</json.version>
     </properties>
 
     <dependencyManagement>
@@ -102,6 +103,11 @@
     </dependencyManagement>
 
     <dependencies>
+        <dependency>
+            <groupId>org.json</groupId>
+            <artifactId>json</artifactId>
+            <version>${json.version}</version>
+        </dependency>
         <dependency>
             <groupId>io.github.openfeign</groupId>
             <artifactId>feign-jackson</artifactId>
