@@ -64,6 +64,7 @@
         <feign-jackson.version>13.18</feign-jackson.version>
         <jackson3.version>3.3.0</jackson3.version>
         <json.version>20260814</json.version>
+        <jni.version>1.5.7-29</jni.version>
     </properties>
 
     <dependencyManagement>
@@ -103,6 +104,11 @@
     </dependencyManagement>
 
     <dependencies>
+        <dependency>
+            <groupId>com.github.luben</groupId>
+            <artifactId>zstd-jni</artifactId>
+            <version>${jni.version}</version>
+        </dependency>
         <dependency>
             <groupId>org.json</groupId>
             <artifactId>json</artifactId>
