@@ -8,6 +8,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       -
+        name: Checkout
+        uses: actions/checkout@v4
+      -
+        name: Cache Maven dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository
+          key: ${{ runner.os }}-maven-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            ${{ runner.os }}-maven-
+      -
+        name: Prepare .m2 for Docker context
+        run: mkdir -p .m2 && cp -rn ~/.m2/repository .m2/ || true
+      -
         name: Set up QEMU
         uses: docker/setup-qemu-action@v3
       -
@@ -16,3 +30,6 @@ jobs:
       -
         name: Build
         uses: docker/build-push-action@v5
+        with:
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
