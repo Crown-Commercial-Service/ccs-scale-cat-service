@@ -16,6 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 import com.fasterxml.jackson.databind.JsonNode;
 import uk.gov.crowncommercial.dts.scale.cat.exception.NotSupportedException;
+import uk.gov.crowncommercial.dts.scale.cat.exception.ResourceNotFoundException;
 import uk.gov.crowncommercial.dts.scale.cat.interceptors.TrackExecutionTime;
 import uk.gov.crowncommercial.dts.scale.cat.model.*;
 import uk.gov.crowncommercial.dts.scale.cat.model.assessment.SupplierScore;
@@ -30,6 +31,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.*;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -62,6 +64,9 @@ public class EventsController extends AbstractRestController {
   private static final String EXPORT_SUPPLIER_RESPONSE_DOCUMENTS_NAME = "responses_%s";
   private static final String EXPORT_SINGLE_SUPPLIER_RESPONSE_DOCUMENTS_NAME = "response_%s_%s";
   private static final String ERR_MSG_FMT_LOT_NOT_IDENTIFIED = "Procurement Event cannot be created before a Lot is identified for this assessment";
+
+  private static final Pattern OCDS_ID_REGEX = Pattern.compile("^ocds-[a-z0-9]{6}-[a-zA-Z0-9-]{1,50}$");
+  private static final Pattern SUPPLIER_ID_REGEX = Pattern.compile("^[a-zA-Z0-9-]{1,64}$");
 
   @Value("${config.api-key}")
   private String serviceApiKey;
@@ -298,14 +303,21 @@ public class EventsController extends AbstractRestController {
 
   @GetMapping("/{eventID}/suppliers/{supplierID}")
   @TrackExecutionTime
-  public OrganizationReference1 getSupplierInfo(
-          @PathVariable("procID") final Integer procId, @PathVariable("eventID") final String eventId,
-          @PathVariable("supplierID") final String suppplierId,
-          final JwtAuthenticationToken authentication) {
+  public OrganizationReference1 getSupplierInfo(@PathVariable("procID") final Integer procId, @PathVariable("eventID") final String eventId, @PathVariable("supplierID") final String suppplierId, final JwtAuthenticationToken authentication) {
 
     var principal = getPrincipalFromJwt(authentication);
     log.info("getSupplierInfo invoked on behalf of principal: {}", principal);
 
+    // First check if the Event ID and Supplier ID passed to us are in a valid format
+    if (eventId == null || !OCDS_ID_REGEX.matcher(eventId).matches()) {
+      throw new ResourceNotFoundException(eventId + " is not a valid Event ID");
+    }
+
+    if (suppplierId == null || !SUPPLIER_ID_REGEX.matcher(suppplierId).matches()) {
+      throw new ResourceNotFoundException(suppplierId + " is not a valid Supplier ID");
+    }
+
+    // They are valid so proceed with lookup
     return procurementEventService.getSupplierInfo(procId, eventId,suppplierId);
   }
 
