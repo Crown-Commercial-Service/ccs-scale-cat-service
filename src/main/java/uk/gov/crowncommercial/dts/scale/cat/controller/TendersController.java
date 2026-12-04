@@ -92,18 +92,21 @@ public class TendersController extends AbstractRestController {
 
   @PutMapping("/users/{user-id}")
   @TrackExecutionTime
-  public ResponseEntity<RegisterUserResponse> registerUser(
-      @PathVariable("user-id") final String userId, final JwtAuthenticationToken authentication) {
+  public ResponseEntity<RegisterUserResponse> registerUser(@PathVariable("user-id") final String userId, final JwtAuthenticationToken authentication) {
+    // Validate User ID format before logging or processing
+    if (userId == null || !USER_ID_EMAIL_REGEX.matcher(userId).matches()) {
+      throw new NotSupportedException("Invalid User ID format");
+    }
 
     var principal = getPrincipalFromJwt(authentication);
-
     log.info("registerUser invoked on behalf of principal: {} for user-id: {}", principal, userId);
-    //Added fix to allow admin access to create user
+
+    // Added fix to allow admin access to create user
     if (!StringUtils.equalsIgnoreCase(trim(principal), trim(userId)) && !doesTokenAllowAdminAccess(authentication)) {
       // CON-1682-AC11
-      throw new AuthorisationFailureException(
-          "Authenticated user does not match requested user-id");
+      throw new AuthorisationFailureException("Authenticated user does not match requested user-id");
     }
+
     var registerUserResponse = profileManagementService.registerUser(userId);
     if (registerUserResponse.getUserAction() == UserActionEnum.EXISTED) {
       return ResponseEntity.status(HttpStatus.OK).body(registerUserResponse);
