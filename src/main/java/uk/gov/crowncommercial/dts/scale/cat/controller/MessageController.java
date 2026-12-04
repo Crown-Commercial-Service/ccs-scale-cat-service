@@ -9,10 +9,14 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import uk.gov.crowncommercial.dts.scale.cat.exception.NotSupportedException;
 import uk.gov.crowncommercial.dts.scale.cat.interceptors.TrackExecutionTime;
 import uk.gov.crowncommercial.dts.scale.cat.model.generated.*;
 import uk.gov.crowncommercial.dts.scale.cat.model.jaggaer.MessageRequestInfo;
 import uk.gov.crowncommercial.dts.scale.cat.service.MessageService;
+
+import java.util.regex.Pattern;
+
 import static uk.gov.crowncommercial.dts.scale.cat.config.Constants.UNLIMITED_VALUE;
 
 /**
@@ -26,24 +30,23 @@ import static uk.gov.crowncommercial.dts.scale.cat.config.Constants.UNLIMITED_VA
 @Slf4j
 @Validated
 public class MessageController extends AbstractRestController {
-
-
   private final MessageService messageService;
+
+  private static final Pattern OCDS_ID_REGEX = Pattern.compile("^ocds-[a-z0-9]{6}-[a-zA-Z0-9-]{1,50}$");
 
   @PostMapping
   @TrackExecutionTime
-  public ResponseEntity<String> createAndRespondMessage(
-      @PathVariable("proc-id") final Integer procId, @PathVariable("event-id") final String eventId,
-      @Valid @RequestBody final Message messageRequest,
-      final JwtAuthenticationToken authentication) {
+  public ResponseEntity<String> createAndRespondMessage(@PathVariable("proc-id") final Integer procId, @PathVariable("event-id") final String eventId, @Valid @RequestBody final Message messageRequest, final JwtAuthenticationToken authentication) {
+    // First check if the Event ID passed to us is in a valid format
+    if (eventId == null || !OCDS_ID_REGEX.matcher(eventId).matches()) {
+      throw new NotSupportedException("Invalid Event ID format");
+    }
 
+    // We're good, so continue
     var principal = getPrincipalFromJwt(authentication);
-    var conclaveOrgId = getCiiOrgIdFromJwt(authentication);
-    log.info("createAndRespondMessage invoked on behalf of principal: {}", principal,
-        conclaveOrgId);
+    log.info("createAndRespondMessage invoked on behalf of principal: {}", principal);
 
-    return ResponseEntity
-        .ok(messageService.createOrReplyMessage(principal, procId, eventId, messageRequest));
+    return ResponseEntity.ok(messageService.createOrReplyMessage(principal, procId, eventId, messageRequest));
   }
 
 
