@@ -17,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBody;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import uk.gov.crowncommercial.dts.scale.cat.exception.ResourceNotFoundException;
+import uk.gov.crowncommercial.dts.scale.cat.exception.NotSupportedException;
 import uk.gov.crowncommercial.dts.scale.cat.interceptors.TrackExecutionTime;
 import uk.gov.crowncommercial.dts.scale.cat.model.DocumentAttachment;
 import uk.gov.crowncommercial.dts.scale.cat.model.DocumentsKey;
@@ -49,12 +49,12 @@ public class AwardController extends AbstractRestController {
   public ResponseEntity<String> createAward(@PathVariable("proc-id") final Integer procId, @PathVariable("event-id") final String eventId, final @RequestParam(required = true, name = "award-state") AwardState awardState, @Valid @RequestBody final Award2AllOf awardRequest, final JwtAuthenticationToken authentication) {
     // First check if the Event ID and Supplier ID passed to us are in a valid format
     if (eventId == null || !OCDS_ID_REGEX.matcher(eventId).matches()) {
-      throw new ResourceNotFoundException("Invalid Event ID format");
+      throw new NotSupportedException("Invalid Event ID format");
     }
 
     var principal = getPrincipalFromJwt(authentication);
     var conclaveOrgId = getCiiOrgIdFromJwt(authentication);
-    log.info("createOrComplete award process on behalf of principal: {}", principal, conclaveOrgId);
+    log.info("createOrComplete award process on behalf of principal: {}", principal);
 
     return ResponseEntity.ok(awardService.createOrUpdateAwardRfx(principal, procId, eventId, awardState, awardRequest, null));
   }
