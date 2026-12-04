@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
 import uk.gov.crowncommercial.dts.scale.cat.exception.AuthorisationFailureException;
+import uk.gov.crowncommercial.dts.scale.cat.exception.NotSupportedException;
 import uk.gov.crowncommercial.dts.scale.cat.interceptors.TrackExecutionTime;
 import uk.gov.crowncommercial.dts.scale.cat.model.conclave_wrapper.generated.UserProfileResponseInfo;
 import uk.gov.crowncommercial.dts.scale.cat.model.generated.GetUserResponse;
@@ -25,6 +26,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static org.apache.commons.lang3.StringUtils.trim;
@@ -37,10 +39,12 @@ import static org.apache.commons.lang3.StringUtils.trim;
 @RequiredArgsConstructor
 @Slf4j
 public class TendersController extends AbstractRestController {
-
   private final ProfileManagementService profileManagementService;
 
   private final ConclaveService conclaveService;
+
+  private static final Pattern USER_ID_EMAIL_REGEX = Pattern.compile("^[a-zA-Z0-9._+-]{1,64}@[a-zA-Z0-9.-]{1,189}\\.[a-zA-Z]{2,63}$");
+  private static final Pattern EXT_CODE_REGEX = Pattern.compile("^[a-zA-Z0-9-]{1,64}$");
 
   @GetMapping("/event-types")
   @TrackExecutionTime
@@ -55,11 +59,14 @@ public class TendersController extends AbstractRestController {
 
   @GetMapping("/users/{user-id}")
   @TrackExecutionTime
-  public GetUserResponse getUser(@PathVariable("user-id") final String userId,
-      final JwtAuthenticationToken authentication) {
+  public GetUserResponse getUser(@PathVariable("user-id") final String userId, final JwtAuthenticationToken authentication) {
+    // First check if the Event ID and Supplier ID passed to us are in a valid format
+    if (userId == null || !USER_ID_EMAIL_REGEX.matcher(userId).matches()) {
+      throw new NotSupportedException(userId + " is not a valid User ID");
+    }
 
-    var principal = getPrincipalFromJwt(authentication);
-
+    // They are valid so proceed
+    String principal = getPrincipalFromJwt(authentication);
     log.info("getUserRoles invoked on behalf of principal: {} for user-id: {}", principal, userId);
 
     if (!StringUtils.equalsIgnoreCase(trim(principal), trim(userId))) {
@@ -86,18 +93,21 @@ public class TendersController extends AbstractRestController {
 
   @PutMapping("/users/{user-id}")
   @TrackExecutionTime
-  public ResponseEntity<RegisterUserResponse> registerUser(
-      @PathVariable("user-id") final String userId, final JwtAuthenticationToken authentication) {
+  public ResponseEntity<RegisterUserResponse> registerUser(@PathVariable("user-id") final String userId, final JwtAuthenticationToken authentication) {
+    // Validate User ID format before logging or processing
+    if (userId == null || !USER_ID_EMAIL_REGEX.matcher(userId).matches()) {
+      throw new NotSupportedException("Invalid User ID format");
+    }
 
     var principal = getPrincipalFromJwt(authentication);
-
     log.info("registerUser invoked on behalf of principal: {} for user-id: {}", principal, userId);
-    //Added fix to allow admin access to create user
+
+    // Added fix to allow admin access to create user
     if (!StringUtils.equalsIgnoreCase(trim(principal), trim(userId)) && !doesTokenAllowAdminAccess(authentication)) {
       // CON-1682-AC11
-      throw new AuthorisationFailureException(
-          "Authenticated user does not match requested user-id");
+      throw new AuthorisationFailureException("Authenticated user does not match requested user-id");
     }
+
     var registerUserResponse = profileManagementService.registerUser(userId);
     if (registerUserResponse.getUserAction() == UserActionEnum.EXISTED) {
       return ResponseEntity.status(HttpStatus.OK).body(registerUserResponse);
@@ -138,14 +148,13 @@ public class TendersController extends AbstractRestController {
   /**
    * Update supplier details
    */
-
   @PutMapping("/orgs/{extUniqueCode}")
   @TrackExecutionTime
-  public ResponseEntity<CreateUpdateCompanyResponse> updateCompany(
-          @PathVariable("extUniqueCode") final String extUniqueCode,
-          @RequestBody final CompanyUpdateRequest updateRequest,
-          final JwtAuthenticationToken authentication
-  ) {
+  public ResponseEntity<CreateUpdateCompanyResponse> updateCompany(@PathVariable("extUniqueCode") final String extUniqueCode, @RequestBody final CompanyUpdateRequest updateRequest, final JwtAuthenticationToken authentication) {
+    // Validate EXT Code format before logging or processing
+    if (extUniqueCode == null || !EXT_CODE_REGEX.matcher(extUniqueCode).matches()) {
+      throw new NotSupportedException("Invalid EXT Code format");
+    }
 
     var principal = getPrincipalFromJwt(authentication);
 
@@ -157,8 +166,7 @@ public class TendersController extends AbstractRestController {
     }
 
     try {
-      CreateUpdateCompanyResponse response = profileManagementService.updateCompanyByExtUniqueCode(
-              extUniqueCode, updateRequest);
+      CreateUpdateCompanyResponse response = profileManagementService.updateCompanyByExtUniqueCode(extUniqueCode, updateRequest);
 
       if ("0".equals(response.getReturnCode())) {
         return ResponseEntity.status(HttpStatus.OK).body(response);

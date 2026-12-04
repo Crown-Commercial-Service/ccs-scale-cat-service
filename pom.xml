@@ -63,6 +63,9 @@
         <jackson.version>2.23.0</jackson.version>
         <feign-jackson.version>13.18</feign-jackson.version>
         <jackson3.version>3.3.0</jackson3.version>
+        <json.version>20260814</json.version>
+        <jni.version>1.5.7-29</jni.version>
+        <commons-codec.version>1.23.0</commons-codec.version>
     </properties>
 
     <dependencyManagement>
@@ -102,6 +105,21 @@
     </dependencyManagement>
 
     <dependencies>
+        <dependency>
+            <groupId>commons-codec</groupId>
+            <artifactId>commons-codec</artifactId>
+            <version>${commons-codec.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>com.github.luben</groupId>
+            <artifactId>zstd-jni</artifactId>
+            <version>${jni.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.json</groupId>
+            <artifactId>json</artifactId>
+            <version>${json.version}</version>
+        </dependency>
         <dependency>
             <groupId>io.github.openfeign</groupId>
             <artifactId>feign-jackson</artifactId>
