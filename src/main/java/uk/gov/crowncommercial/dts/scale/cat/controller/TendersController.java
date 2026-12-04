@@ -44,6 +44,7 @@ public class TendersController extends AbstractRestController {
   private final ConclaveService conclaveService;
 
   private static final Pattern USER_ID_EMAIL_REGEX = Pattern.compile("^[a-zA-Z0-9._+-]{1,64}@[a-zA-Z0-9.-]{1,189}\\.[a-zA-Z]{2,63}$");
+  private static final Pattern EXT_CODE_REGEX = Pattern.compile("^[a-zA-Z0-9-]{1,64}$");
 
   @GetMapping("/event-types")
   @TrackExecutionTime
@@ -147,14 +148,13 @@ public class TendersController extends AbstractRestController {
   /**
    * Update supplier details
    */
-
   @PutMapping("/orgs/{extUniqueCode}")
   @TrackExecutionTime
-  public ResponseEntity<CreateUpdateCompanyResponse> updateCompany(
-          @PathVariable("extUniqueCode") final String extUniqueCode,
-          @RequestBody final CompanyUpdateRequest updateRequest,
-          final JwtAuthenticationToken authentication
-  ) {
+  public ResponseEntity<CreateUpdateCompanyResponse> updateCompany(@PathVariable("extUniqueCode") final String extUniqueCode, @RequestBody final CompanyUpdateRequest updateRequest, final JwtAuthenticationToken authentication) {
+    // Validate EXT Code format before logging or processing
+    if (extUniqueCode == null || !EXT_CODE_REGEX.matcher(extUniqueCode).matches()) {
+      throw new NotSupportedException("Invalid EXT Code format");
+    }
 
     var principal = getPrincipalFromJwt(authentication);
 
@@ -166,8 +166,7 @@ public class TendersController extends AbstractRestController {
     }
 
     try {
-      CreateUpdateCompanyResponse response = profileManagementService.updateCompanyByExtUniqueCode(
-              extUniqueCode, updateRequest);
+      CreateUpdateCompanyResponse response = profileManagementService.updateCompanyByExtUniqueCode(extUniqueCode, updateRequest);
 
       if ("0".equals(response.getReturnCode())) {
         return ResponseEntity.status(HttpStatus.OK).body(response);
