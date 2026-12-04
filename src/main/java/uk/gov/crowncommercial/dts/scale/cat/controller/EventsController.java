@@ -172,12 +172,13 @@ public class EventsController extends AbstractRestController {
 
   @GetMapping("/{eventID}/stage/{stageNumber}/lite")
   @TrackExecutionTime
-  public String getEventNoJaggaer(
-      @PathVariable("procID") final Integer procId,
-      @PathVariable("eventID") final String eventId,
-      @PathVariable("stageNumber") final Integer stageNumber,
-      final JwtAuthenticationToken authentication) {
+  public String getEventNoJaggaer(@PathVariable("procID") final Integer procId, @PathVariable("eventID") final String eventId, @PathVariable("stageNumber") final Integer stageNumber, final JwtAuthenticationToken authentication) {
+    // First check if the Event ID passed to us are in a valid format
+    if (eventId == null || !OCDS_ID_REGEX.matcher(eventId).matches()) {
+      throw new NotSupportedException("Invalid Event ID format");
+    }
 
+    // We're good, so continue
     try {
       var principal = getPrincipalFromJwt(authentication);
       log.info("getEvent invoked on behalf of principal: {}", principal);
@@ -190,7 +191,6 @@ public class EventsController extends AbstractRestController {
     }
 
     return null;
-
   }
 
   @PutMapping("/{eventID}/stage/{stageNumber}/lite")

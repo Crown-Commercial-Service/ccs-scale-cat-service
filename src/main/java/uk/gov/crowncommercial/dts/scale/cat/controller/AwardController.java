@@ -47,7 +47,7 @@ public class AwardController extends AbstractRestController {
   @PostMapping
   @TrackExecutionTime
   public ResponseEntity<String> createAward(@PathVariable("proc-id") final Integer procId, @PathVariable("event-id") final String eventId, final @RequestParam(required = true, name = "award-state") AwardState awardState, @Valid @RequestBody final Award2AllOf awardRequest, final JwtAuthenticationToken authentication) {
-    // First check if the Event ID and Supplier ID passed to us are in a valid format
+    // First check if the Event ID passed to us is in a valid format
     if (eventId == null || !OCDS_ID_REGEX.matcher(eventId).matches()) {
       throw new NotSupportedException("Invalid Event ID format");
     }
@@ -62,7 +62,7 @@ public class AwardController extends AbstractRestController {
   @PutMapping("/{award-id}")
   @TrackExecutionTime
   public ResponseEntity<String> updateAward(@PathVariable("proc-id") final Integer procId, @PathVariable("event-id") final String eventId, final @RequestParam(required = true, name = "award-state") AwardState awardState, @PathVariable("award-id") final Integer awardId, @Valid @RequestBody final Award2AllOf awardRequest, final JwtAuthenticationToken authentication) {
-    // First check if the Event ID and Supplier ID passed to us are in a valid format
+    // First check if the Event ID passed to us is in a valid format
     if (eventId == null || !OCDS_ID_REGEX.matcher(eventId).matches()) {
       throw new NotSupportedException("Invalid Event ID format");
     }
