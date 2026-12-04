@@ -310,11 +310,11 @@ public class EventsController extends AbstractRestController {
 
     // First check if the Event ID and Supplier ID passed to us are in a valid format
     if (eventId == null || !OCDS_ID_REGEX.matcher(eventId).matches()) {
-      throw new ResourceNotFoundException(eventId + " is not a valid Event ID");
+      throw new ResourceNotFoundException("Invalid Event ID format");
     }
 
     if (suppplierId == null || !SUPPLIER_ID_REGEX.matcher(suppplierId).matches()) {
-      throw new ResourceNotFoundException(suppplierId + " is not a valid Supplier ID");
+      throw new ResourceNotFoundException("Invalid Supplier ID format");
     }
 
     // They are valid so proceed with lookup
