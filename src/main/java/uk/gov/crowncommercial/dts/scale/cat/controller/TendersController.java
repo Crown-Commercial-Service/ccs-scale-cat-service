@@ -8,6 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.web.bind.annotation.*;
 import uk.gov.crowncommercial.dts.scale.cat.exception.AuthorisationFailureException;
+import uk.gov.crowncommercial.dts.scale.cat.exception.NotSupportedException;
 import uk.gov.crowncommercial.dts.scale.cat.interceptors.TrackExecutionTime;
 import uk.gov.crowncommercial.dts.scale.cat.model.conclave_wrapper.generated.UserProfileResponseInfo;
 import uk.gov.crowncommercial.dts.scale.cat.model.generated.GetUserResponse;
@@ -25,6 +26,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 
 import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static org.apache.commons.lang3.StringUtils.trim;
@@ -37,10 +39,11 @@ import static org.apache.commons.lang3.StringUtils.trim;
 @RequiredArgsConstructor
 @Slf4j
 public class TendersController extends AbstractRestController {
-
   private final ProfileManagementService profileManagementService;
 
   private final ConclaveService conclaveService;
+
+  private static final Pattern USER_ID_EMAIL_REGEX = Pattern.compile("^[a-zA-Z0-9._+-]{1,64}@[a-zA-Z0-9.-]{1,189}\\.[a-zA-Z]{2,63}$");
 
   @GetMapping("/event-types")
   @TrackExecutionTime
@@ -55,11 +58,14 @@ public class TendersController extends AbstractRestController {
 
   @GetMapping("/users/{user-id}")
   @TrackExecutionTime
-  public GetUserResponse getUser(@PathVariable("user-id") final String userId,
-      final JwtAuthenticationToken authentication) {
+  public GetUserResponse getUser(@PathVariable("user-id") final String userId, final JwtAuthenticationToken authentication) {
+    // First check if the Event ID and Supplier ID passed to us are in a valid format
+    if (userId == null || !USER_ID_EMAIL_REGEX.matcher(userId).matches()) {
+      throw new NotSupportedException(userId + " is not a valid User ID");
+    }
 
-    var principal = getPrincipalFromJwt(authentication);
-
+    // They are valid so proceed
+    String principal = getPrincipalFromJwt(authentication);
     log.info("getUserRoles invoked on behalf of principal: {} for user-id: {}", principal, userId);
 
     if (!StringUtils.equalsIgnoreCase(trim(principal), trim(userId))) {
