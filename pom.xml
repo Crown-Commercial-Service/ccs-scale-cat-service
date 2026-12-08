@@ -61,7 +61,7 @@
         <commons-lang3.version>3.22.0</commons-lang3.version>
         <commons-beanutils.version>1.11.0</commons-beanutils.version>
         <jackson.version>2.23.0</jackson.version>
-        <feign-jackson.version>13.18</feign-jackson.version>
+        <feign-jackson.version>13.19</feign-jackson.version>
         <jackson3.version>3.3.0</jackson3.version>
         <json.version>20260814</json.version>
         <jni.version>1.5.7-29</jni.version>
