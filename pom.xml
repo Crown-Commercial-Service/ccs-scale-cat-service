@@ -63,7 +63,7 @@
         <jackson.version>2.23.0</jackson.version>
         <feign-jackson.version>13.19</feign-jackson.version>
         <jackson3.version>3.3.0</jackson3.version>
-        <json.version>20260814</json.version>
+        <json.version>20261213</json.version>
         <jni.version>1.5.7-29</jni.version>
         <commons-codec.version>1.23.0</commons-codec.version>
     </properties>
