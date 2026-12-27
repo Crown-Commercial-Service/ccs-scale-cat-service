@@ -57,7 +57,7 @@
         <maven-replacer.version>1.5.3</maven-replacer.version>
         <compiler.version>3.16.0</compiler.version>
         <cucumber.version>8.1.0</cucumber.version>
-        <h2.version>2.5.252</h2.version>
+        <h2.version>2.6.260</h2.version>
         <commons-lang3.version>3.22.0</commons-lang3.version>
         <commons-beanutils.version>1.11.0</commons-beanutils.version>
         <jackson.version>2.23.0</jackson.version>
